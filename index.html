@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考公人 MBTI 人格测试</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;background:linear-gradient(135deg,#f5f0e8,#e8dcc8);display:flex;justify-content:center;align-items:center;padding:20px}
+.container{width:100%;max-width:520px;min-height:560px;background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.12);padding:36px 32px;position:relative;overflow:hidden}
+.container::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#c0392b,#e74c3c,#f39c12,#c0392b)}
+.page{display:none}.page.active{display:block}
+h1{font-size:28px;font-weight:800;text-align:center;margin-top:8px;color:#2c3e50;line-height:1.3}
+.subtitle{text-align:center;color:#7f8c8d;font-size:14px;margin:8px 0 24px;line-height:1.6}
+.badge{display:inline-block;background:#c0392b;color:#fff;font-size:12px;padding:4px 14px;border-radius:20px;font-weight:600;margin-bottom:12px}
+.icon-em{font-size:64px;text-align:center;margin:16px 0}
+.btn{display:block;width:100%;padding:14px 24px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(192,57,43,.3)}
+.progress{width:100%;height:4px;background:#eee;border-radius:4px;margin-bottom:28px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#c0392b,#e74c3c);border-radius:4px;transition:width .3s ease}
+.q-num{text-align:center;color:#95a5a6;font-size:13px;margin-bottom:16px;font-weight:500}
+.q-title{font-size:20px;font-weight:700;color:#2c3e50;margin-bottom:24px;line-height:1.5;text-align:center}
+.q-scenario{background:#fdf6ec;border-left:4px solid #f39c12;padding:12px 16px;border-radius:8px;font-size:14px;color:#7f8c8d;margin-bottom:20px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:12px}
+.option{background:#f8f9fa;border:2px solid transparent;border-radius:12px;padding:14px 18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px}
+.option:hover{background:#f0f0f0;border-color:#ddd}
+.option.selected{background:#fef0ef;border-color:#c0392b}
+.option .tag{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#e0e0e0;font-size:14px;font-weight:700;color:#555;flex-shrink:0}
+.option.selected .tag{background:#c0392b;color:#fff}
+.option-text{font-size:15px;color:#2c3e50;line-height:1.4}
+.result-card{text-align:center}
+.result-type{font-size:48px;font-weight:900;background:linear-gradient(135deg,#c0392b,#e74c3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:12px 0 4px;letter-spacing:2px}
+.result-nickname{font-size:22px;font-weight:700;color:#2c3e50;margin-bottom:20px}
+.result-desc{text-align:left;background:#f8f9fa;border-radius:12px;padding:20px;margin-bottom:20px;line-height:1.8;color:#555;font-size:14px}
+.result-tag{display:inline-block;background:#fef0ef;color:#c0392b;padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600;margin:2px}
+.result-share{margin-top:16px;background:#fdf6ec;border-radius:12px;padding:16px;font-size:14px;color:#7f8c8d;line-height:1.6;text-align:center}
+.btn-group{display:flex;gap:12px;margin-top:16px}.btn-group .btn{flex:1}
+.btn-secondary{background:#f0f0f0;color:#555}
+.footer{text-align:center;margin-top:24px;font-size:12px;color:#bbb}
+@media(max-width:480px){.container{padding:28px 20px}h1{font-size:24px}.q-title{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+<div class="page active" id="page-home">
+  <div class="badge" style="display:block;width:fit-content;margin:0 auto 12px">🧪 考公人专属</div>
+  <div class="icon-em">📋</div>
+  <h1>考公人 MBTI<br>人格测试</h1>
+  <p class="subtitle">测测你的考公人格是哪种类型？<br>是"铁血刷题人"还是"申论诗人"？<br>8 道题，测出你的备考本质 🔥</p>
+  <button class="btn btn-primary" onclick="startTest()" style="margin-top:12px">开始测试 👊</button>
+  <p style="text-align:center;color:#bbb;font-size:12px;margin-top:12px">预计 2 分钟 · 考公人都在测</p>
+</div>
+<div class="page" id="page-quiz">
+  <div class="progress"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="q-num" id="q-num">1 / 8</div>
+  <div class="q-title" id="q-title"></div>
+  <div class="q-scenario" id="q-scenario"></div>
+  <div class="options" id="options"></div>
+</div>
+<div class="page" id="page-result">
+  <div class="result-card">
+    <div style="font-size:64px;margin-bottom:8px" id="result-emoji">🎯</div>
+    <div class="badge" id="result-badge" style="display:inline-block;margin:0 auto 12px">你的考公人格类型</div>
+    <div class="result-type" id="result-type">ESTJ</div>
+    <div class="result-nickname" id="result-nickname">铁血刷题人</div>
+    <div id="result-desc-container"></div>
+    <div id="result-tags-container" style="margin-bottom:20px"></div>
+    <div class="result-share">📸 截屏发朋友圈，让考友也测测<br><span style="font-size:12px">#考公人MBTI #你的考公人格是什么</span></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="restart()">再测一次 🔄</button>
+      <button class="btn btn-secondary" onclick="copyShareText()">复制结果 📋</button>
+    </div>
+  </div>
+</div>
+<div class="footer">Made with ❤️ · 仅供娱乐</div>
+</div>
+<script>
+const questions = [
+  {id:'e1',dim:'E/I',scenario:'周末的图书馆，座位爆满，你终于找到一个位置坐下准备刷题。',text:'你更喜欢什么样的学习氛围？',options:[
+    {text:'周围都是埋头刷题的人，氛围感拉满，大家一起卷才有动力',dim:'E'},
+    {text:'最好旁边没人，谁发出声音我都会分心，一个人效率最高',dim:'I'}
+  ]},
+  {id:'e2',dim:'E/I',scenario:'你遇到一道巨难的资料分析题，想了十分钟还没思路。',text:'你的第一反应是？',options:[
+    {text:'拍照发考友群："这题有人会吗？"等回复的过程中先刷下一题',dim:'E'},
+    {text:'把笔一放，靠在椅背上自己死磕，不搞明白不往下走',dim:'I'}
+  ]},
+  {id:'s1',dim:'S/N',scenario:'开始背申论素材了，你面前有一篇很长的政策文件。',text:'你通常会怎么处理它？',options:[
+    {text:'逐字逐句看，划出关键句，背金句，一个数据都不放过',dim:'S'},
+    {text:'扫一眼大概意思，理解政策逻辑，到时候用自己的话编',dim:'N'}
+  ]},
+  {id:'s2',dim:'S/N',scenario:'做资料分析时，面对一大段文字和一串数字。',text:'你更在意的是？',options:[
+    {text:'找到具体数字，代入公式算出准确结果，一步都不能错',dim:'S'},
+    {text:'先看问题问什么，判断大致方向，有时候估算就够了',dim:'N'}
+  ]},
+  {id:'t1',dim:'T/F',scenario:'申论大作文，题目是"论基层治理的创新路径"。',text:'你写的时候更注重什么？',options:[
+    {text:'逻辑框架要清晰——是什么、为什么、怎么办，层层递进',dim:'T'},
+    {text:'要有真情实感——举一个基层干部的感人故事打动阅卷人',dim:'F'}
+  ]},
+  {id:'t2',dim:'T/F',scenario:'对完答案发现这模块错了三分之一。',text:'你内心更多的是？',options:[
+    {text:'分析错题原因：是公式没记住还是审题错了？总结规律',dim:'T'},
+    {text:'先emo五分钟："我是不是不适合考公…"然后点杯奶茶安慰自己',dim:'F'}
+  ]},
+  {id:'j1',dim:'J/P',scenario:'距离考试还有三个月，你刚买回来一堆备考资料。',text:'你会怎么做？',options:[
+    {text:'制定详细的复习计划：精确到每天学几个小时、做几套卷子',dim:'J'},
+    {text:'先翻翻看看，大概有个方向，具体明天再说也不迟',dim:'P'}
+  ]},
+  {id:'j2',dim:'J/P',scenario:'考前最后一周，你的状态更像哪种？',text:'',options:[
+    {text:'一切按计划进行：该背的背了、该刷的刷了，甚至还有时间模考',dim:'J'},
+    {text:'疯狂抱佛脚：才发现常识还没背、申论模板还没整理、时间不够用！',dim:'P'}
+  ]}
+];
+const types = {
+  ESTJ:{emoji:'🎯',nickname:'铁血刷题人',badge:'🔥 上岸率极高',desc:'你就是行走的刷题机器。行测对你来说已经形成条件反射了，看到资料分析就跟看到老朋友一样亲切。你的笔记比机构教材还系统，错题本比小说还厚。你这种人不上岸谁上岸？',tags:['行测杀手','作息精准','错题本厚过手机','上岸预定']},
+  ISTJ:{emoji:'📚',nickname:'规则守护者',badge:'📖 标准学霸型',desc:'你是考公界的教科书级人物。大纲是你的圣经，真题是你的面包。你做事的风格就是"稳"——不追求花里胡哨的技巧，只相信一步一个脚印。这种人往往考场上最稳。',tags:['按部就班','从不迟到','教材按颜色排列','考场冷静王']},
+  ESFJ:{emoji:'👥',nickname:'考友团团长',badge:'🤝 群主本群',desc:'你建的考公群比辅导班还热闹。每天早上发"早安考公人"，晚上发"今日打卡"。你不仅自己学，还要带动全群一起学。上岸之后你的群可能会转型成"上岸公务员互助群"。',tags:['打卡小能手','群主本群','鸡汤供应商','人脉王者']},
+  ISFJ:{emoji:'📝',nickname:'笔记艺术家',badge:'🎨 细节控',desc:'你的笔记可以直接拿去出版。每一页都用不同颜色标注重点，标题用楷体，正文用宋体，重点用荧光笔——光是整理笔记就让你感到治愈。虽然整理花了太多时间，但你的基础是真的扎实。',tags:['手账级笔记','五色笔法','错题精美排版','细节大师']},
+  ENTJ:{emoji:'🏆',nickname:'上岸指挥官',badge:'⚡ 天生的领导者',desc:'考公对你来说只是一场需要攻克的战役。你已经分析了过去五年的报录比、竞争比、分数线趋势。你知道自己要考哪个岗位、需要多少分、每天要学几个小时。执行力拉满，不达目的不罢休。',tags:['目标导向','执行力爆表','岗位分析大师','不上岸不罢休']},
+  INTJ:{emoji:'🔮',nickname:'押题先知',badge:'🧠 战略型人才',desc:'你花的时间可能不是最多的，但效率一定是最高的。你花了一个月研究出题规律，然后精准押中了三道大题。考友问你秘诀，你只说"看透了就不难"。你是考公界的扫地僧。',tags:['押题玄学','效率至上','看透出题人','扫地僧型']},
+  ENTP:{emoji:'💡',nickname:'真题杠精',badge:'🤔 思维清奇',desc:'你做真题的时候经常在想："这题出题人脑子是不是有问题？"你总能发现题目里的逻辑漏洞，然后跟考友争论一晚上。虽然嘴上吐槽，但你其实很享受这种智力博弈。',tags:['出题人克星','逻辑怪','真题辩论冠军','反向思维']},
+  INTP:{emoji:'🧩',nickname:'逻辑狂魔',badge:'🔍 深度思考者',desc:'你研究行测规律比研究自己专业课还认真。你总结了一套"言语理解排除大法"和"判断推理终极口诀"。考友觉得你像个搞科研的——只不过研究对象是考试真题。',tags:['规律发现者','方法论大师','数据党','分析型人才']},
+  ENFJ:{emoji:'🌟',nickname:'鸡汤分发员',badge:'💪 正能量代表',desc:'你每天在备考群里发"今天也要加油哦"，配上励志表情包。有考友心态崩了你第一时间去安慰。你是考公圈里的阳光，虽然自己也会焦虑，但你选择先温暖别人。',tags:['氛围组组长','正能量大使','心理安慰师','考友精神支柱']},
+  INFJ:{emoji:'🌅',nickname:'申论思想家',badge:'✍️ 文字工作者',desc:'你写申论能把自己写哭。那些基层故事、扶贫案例，你读着读着就感动了。你写的申论有温度、有深度，但有时候过于走心导致时间不够用。你是考公界的文艺青年。',tags:['申论诗人','共情能力MAX','一不小心写超字数','感性备考人']},
+  ENFP:{emoji:'🌈',nickname:'备考气氛组',badge:'🎉 快乐考公人',desc:'资料买得最多，书翻得最少——但你的精神状态是最好的！你坚信"快乐备考才能上岸"，虽然计划经常赶不上变化，但你的乐观精神感染着身边每一个人。',tags:['资料收集家','快乐源泉','计划赶不上变化','心态王者']},
+  INFP:{emoji:'🌙',nickname:'梦想要考人',badge:'💭 理想主义者',desc:'你备考的仪式感比学习时间还长。买了一套新文具、布置了书桌、泡好了咖啡、打开了白噪音——然后学了一个小时就觉得今天已经很努力了。但你心中有一个坚定的公务员梦，那是你的动力。',tags:['仪式感拉满','文具爱好者','理想主义','心中有梦']},
+  ESTP:{emoji:'🎲',nickname:'考场赌徒',badge:'🎰 直觉型选手',desc:'你选答案基本靠直觉，准确率还挺高。你觉得分析来分析去太浪费时间，相信第一感。考场上你总是提前交卷的那个人，不是因为你全做完了，而是你该蒙的都蒙完了。',tags:['直觉选择','提前交卷','运气选手','考场最快男人/女人']},
+  ISTP:{emoji:'🐺',nickname:'独行侠考生',badge:'🤫 沉默的学霸',desc:'考前默默出现，考后默默消失。没有人知道你复习得怎么样，也没有人知道你考得怎么样。你独来独往，不建群、不讨论、不打卡。但成绩出来的那天，大家都傻了。',tags:['独来独往','沉默刺客','暗中努力','一鸣惊人']},
+  ESFP:{emoji:'🎭',nickname:'社牛考生',badge:'🎤 全场最亮',desc:'考场上你能跟监考老师聊起来。你认识考场上三分之一的人——就算不认识，考完也认识了。你的备考策略是"人脉即资源"，总能从考友那拿到最新的押题资料。',tags:['社交恐怖分子','全考场都认识','信息战大师','社牛症晚期']},
+  ISFP:{emoji:'🎨',nickname:'文艺备考人',badge:'🎀 审美在线',desc:'你的笔记里充满了手绘插画、贴纸和彩色标注。你把申论素材整理成手账本，把常识考点画成思维导图。虽然整理好看花了时间，但你的创意让枯燥的备考变得有趣。',tags:['手账达人','手绘爱好者','审美满分','创意备考']}
+};
+let currentQ=0,answers=[];
+function startTest(){currentQ=0;answers=[];showPage('page-quiz');showQuestion();}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showQuestion(){
+  const q=questions[currentQ];
+  document.getElementById('q-num').textContent=currentQ+1+' / '+questions.length;
+  document.getElementById('q-title').textContent=q.text;
+  document.getElementById('q-scenario').style.display=q.scenario?'block':'none';
+  document.getElementById('q-scenario').textContent=q.scenario||'';
+  document.getElementById('progress-fill').style.width=((currentQ+1)/questions.length*100)+'%';
+  const c=document.getElementById('options');c.innerHTML='';
+  q.options.forEach((o,i)=>{
+    const d=document.createElement('div');d.className='option';
+    d.onclick=()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');answers[currentQ]=i;setTimeout(()=>{currentQ++;currentQ<questions.length?showQuestion():showResult()},300)};
+    d.innerHTML='<span class="tag">'+['A','B'][i]+'</span><span class="option-text">'+o.text+'</span>';c.appendChild(d);
+  });
+}
+function showResult(){
+  const dims={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  questions.forEach((q,i)=>{const d=q.options[answers[i]].dim;dims[d]++;});
+  let t='';t+=dims.E>=dims.I?'E':'I';t+=dims.S>=dims.N?'S':'N';t+=dims.T>=dims.F?'T':'F';t+=dims.J>=dims.P?'J':'P';
+  const d=types[t]||types.ESTJ;
+  document.getElementById('result-type').textContent=t;
+  document.getElementById('result-nickname').textContent=d.nickname;
+  document.getElementById('result-emoji').textContent=d.emoji;
+  document.getElementById('result-badge').textContent=d.badge;
+  document.getElementById('result-desc-container').innerHTML='<div class="result-desc">'+d.desc+'</div>';
+  document.getElementById('result-tags-container').innerHTML=d.tags.map(t=>'<span class="result-tag">#'+t+'</span>').join('');
+  showPage('page-result');
+}
+function restart(){currentQ=0;answers=[];showPage('page-home');}
+function copyShareText(){
+  const t=document.getElementById('result-type').textContent,n=document.getElementById('result-nickname').textContent;
+  const txt='🧪 我的考公人格是 '+t+'「'+n+'」！测测你的考公人格是什么？\n#考公人MBTI';
+  navigator.clipboard.writeText(txt).then(()=>alert('已复制，快去分享吧 📋')).catch(()=>alert('复制失败，截屏分享也可以～'));
+}
+</script>
+</body>
+</html>
